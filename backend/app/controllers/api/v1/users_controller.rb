@@ -2,11 +2,22 @@ module Api
   module V1
     class UsersController < BaseController
       def login
-        email = params[:email]
-        password = params[:password]
+        auth_params = if params[:user].present?
+                        params.require(:user).permit(:email, :password)
+                      else
+                        params.permit(:email, :password)
+                      end
+
+        email = auth_params[:email] || params.dig(:user, :email) || params.dig('user', 'email') || params[:email]
+        password = auth_params[:password] || params.dig(:user, :password) || params.dig('user', 'password') || params[:password]
+
+        if email.blank? || password.blank?
+          Rails.logger.info "LOGIN MISSING CREDENTIALS: email=#{email.inspect} password=#{password.present?}"
+          return render json: { error: 'Email and password are required' }, status: :bad_request
+        end
 
         user = User.find_by(email: email)
-        
+
         if user && user.authenticate(password)
           render json: user, serializer: UserSerializer, status: :ok
         else

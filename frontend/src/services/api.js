@@ -20,7 +20,7 @@ apiClient.interceptors.request.use((config) => {
 
 export const userService = {
   register: (userData) => apiClient.post('/users', { user: userData }),
-  login: (credentials) => apiClient.post('/users/login', credentials),
+  login: (credentials) => apiClient.post('/users/login', { user: credentials }),
   getUser: (userId) => apiClient.get(`/users/${userId}`),
   updateUser: (userId, userData) => apiClient.patch(`/users/${userId}`, { user: userData }),
 };
